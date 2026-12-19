@@ -211,9 +211,9 @@ function renderAngleSvg(ang: AngleAnnotation2D): string {
 function renderSingleViewSvg(view: View2DData, opts: Required<SheetRenderOptions>): string {
   const out: string[] = [];
 
-  // Naslov pogleda nad risbo — ozki pogledi (stranski/prerez) brez podnaslova, da se ne prekrivajo
+  // Naslov pogleda nad risbo — bližje pogledu (kote zgoraj na -10.5, naslov na -6, ločeni 4.5 mm)
   const labelX = view.originX;
-  const labelY = view.originY - (view.boxH - 24) - 10.5;
+  const labelY = view.originY - (view.boxH - 24) - 6;
   const isNarrow = view.boxW < 50;
   if (isNarrow) {
     out.push(
@@ -496,7 +496,7 @@ function renderTitleBlockAndBorderSvg(sheet: TechnicalSheetData): string {
     `<text x="${tbX + 2.5}" y="${(r1 + 7.8).toFixed(
       2
     )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="2.45" font-weight="600" fill="#0f172a">${escapeXml(
-      sheet.material.slice(0, 42)
+      sheet.material.slice(0, 60)
     )}</text>`
   );
 

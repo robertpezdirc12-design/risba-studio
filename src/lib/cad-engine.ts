@@ -1091,11 +1091,11 @@ function computeScaleDenominator(
   const titleBlockH = sheetW > 350 ? 40 : 35;
 
   // V zgornji vrstici so: NARIS (L) + STRANSKI RIS (W) + PREREZ A-A (prerezModelW)
-  const horizontalPaddingMm = sheetW > 350 ? 96 : 74;
+  const horizontalPaddingMm = sheetW > 350 ? 106 : 82;
   const availModelWidthPaper = Math.max(60, innerW - horizontalPaddingMm);
 
   // V levem stolpcu sta: NARIS (H) + TLORIS (W)
-  const leftVerticalPaddingMm = sheetW > 350 ? 66 : 54;
+  const leftVerticalPaddingMm = sheetW > 350 ? 76 : 64;
   const availLeftHeightPaper = Math.max(50, innerH - leftVerticalPaddingMm);
 
   // V desnem stolpcu nad glavo risbe je PREREZ A-A (H)
@@ -1227,9 +1227,9 @@ function buildTechnicalSheet(
 
   // Razporeditev 4 pogledov znotraj okvirja — pogledi centrirani navpično (brez prazne spodnje polovice)
   const innerLeft = marginLeftMm + (isA3 ? 16 : 13);
-  const colGap1 = isA3 ? 28 : 21;
-  const colGap2 = isA3 ? 26 : 19;
-  const rowGap = isA3 ? 26 : 20;
+  const colGap1 = isA3 ? 32 : 24;
+  const colGap2 = isA3 ? 30 : 24;
+  const rowGap = isA3 ? 36 : 30;
   const tbHForLayout = isA3 ? 36 : 33;
   const titleBlockTop = sheetHeightMm - marginBottomMm - tbHForLayout;
   const availTop = marginTopMm;
