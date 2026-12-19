@@ -211,10 +211,10 @@ function renderAngleSvg(ang: AngleAnnotation2D): string {
 function renderSingleViewSvg(view: View2DData, opts: Required<SheetRenderOptions>): string {
   const out: string[] = [];
 
-  // Naslov pogleda nad risbo — bližje pogledu (kote zgoraj na -10.5, naslov na -6, ločeni 4.5 mm)
+  // Naslov pogleda nad risbo — ozki pogledi (stranski/prerez) brez podnaslova, da se ne prekrivajo
   const labelX = view.originX;
-  const labelY = view.originY - (view.boxH - 24) - 6;
-  const isNarrow = view.boxW < 50;
+  const labelY = view.boxY + 3;
+  const isNarrow = view.boxW < 80;
   if (isNarrow) {
     out.push(
       `<text x="${labelX.toFixed(2)}" y="${Math.max(14, labelY).toFixed(
@@ -229,7 +229,7 @@ function renderSingleViewSvg(view: View2DData, opts: Required<SheetRenderOptions
         2
       )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="3.3" font-weight="700" fill="#0f172a">${escapeXml(
         view.title
-      )} <tspan font-weight="400" font-size="2.6" fill="#475569">(${escapeXml(
+      )} <tspan x="${labelX.toFixed(2)}" dy="5" font-weight="400" font-size="2.6" fill="#475569">(${escapeXml(
         view.subtitle
       )})</tspan></text>`
     );
@@ -496,7 +496,7 @@ function renderTitleBlockAndBorderSvg(sheet: TechnicalSheetData): string {
     `<text x="${tbX + 2.5}" y="${(r1 + 7.8).toFixed(
       2
     )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="2.45" font-weight="600" fill="#0f172a">${escapeXml(
-      sheet.material.slice(0, 60)
+      sheet.material.slice(0, 64)
     )}</text>`
   );
 

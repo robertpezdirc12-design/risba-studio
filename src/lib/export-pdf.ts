@@ -186,8 +186,8 @@ function drawViewPdf(
   const cyan = rgb(0.01, 0.52, 0.78);
   const red = rgb(0.86, 0.15, 0.15);
 
-  const labelY = Math.max(14, view.originY - (view.boxH - 24) - 6);
-  const isNarrowPdf = view.boxW < 50;
+  const labelY = Math.max(14, view.boxY + 3);
+  const isNarrowPdf = view.boxW < 80;
   page.drawText(`${view.title}`, {
     x: view.originX * MM_TO_PT,
     y: (sheetH - labelY) * MM_TO_PT,
@@ -196,10 +196,10 @@ function drawViewPdf(
     color: ink,
   });
   if (!isNarrowPdf) {
-    const titleW = fontBold.widthOfTextAtSize(`${view.title} `, 2.7 * MM_TO_PT);
+    // podnaslov je pod naslovom (ne v isti vrstici, da se ne prekriva s sosednjim pogledom)
     page.drawText(`(${view.subtitle})`, {
-      x: view.originX * MM_TO_PT + titleW,
-      y: (sheetH - labelY) * MM_TO_PT,
+      x: view.originX * MM_TO_PT,
+      y: (sheetH - labelY - 5) * MM_TO_PT,
       size: 2.1 * MM_TO_PT,
       font: fontReg,
       color: slate,
@@ -489,7 +489,7 @@ function drawBorderAndTitleBlockPdf(
   drawCellText(`${sheet.scaleLabel} • ${sheet.format}`, c2 + 2.2, tbY + 8.6, 3.1, true, blue);
 
   drawCellText("MATERIAL", tbX + 2.5, r1 + 3.1, 1.85, false, muted);
-  drawCellText(sheet.material.slice(0, 60), tbX + 2.5, r1 + 7.8, 2.35, true, ink);
+  drawCellText(sheet.material.slice(0, 64), tbX + 2.5, r1 + 7.8, 2.35, true, ink);
 
   drawCellText("PREDLOGA / ENOTA", c1 + 2.2, r1 + 3.1, 1.85, false, muted);
   drawCellText(`${sheet.templateName} (mm)`, c1 + 2.2, r1 + 7.8, 2.35, true, ink);

@@ -1091,11 +1091,11 @@ function computeScaleDenominator(
   const titleBlockH = sheetW > 350 ? 40 : 35;
 
   // V zgornji vrstici so: NARIS (L) + STRANSKI RIS (W) + PREREZ A-A (prerezModelW)
-  const horizontalPaddingMm = sheetW > 350 ? 106 : 82;
+  const horizontalPaddingMm = sheetW > 350 ? 103 : 81;
   const availModelWidthPaper = Math.max(60, innerW - horizontalPaddingMm);
 
   // V levem stolpcu sta: NARIS (H) + TLORIS (W)
-  const leftVerticalPaddingMm = sheetW > 350 ? 76 : 64;
+  const leftVerticalPaddingMm = sheetW > 350 ? 80 : 68;
   const availLeftHeightPaper = Math.max(50, innerH - leftVerticalPaddingMm);
 
   // V desnem stolpcu nad glavo risbe je PREREZ A-A (H)
@@ -1227,18 +1227,19 @@ function buildTechnicalSheet(
 
   // Razporeditev 4 pogledov znotraj okvirja — pogledi centrirani navpično (brez prazne spodnje polovice)
   const innerLeft = marginLeftMm + (isA3 ? 16 : 13);
-  const colGap1 = isA3 ? 32 : 24;
-  const colGap2 = isA3 ? 30 : 24;
-  const rowGap = isA3 ? 36 : 30;
+  const colGap1 = isA3 ? 28 : 21;
+  const colGap2 = isA3 ? 33 : 26;
+  const rowGap = isA3 ? 38 : 34;
   const tbHForLayout = isA3 ? 36 : 33;
   const titleBlockTop = sheetHeightMm - marginBottomMm - tbHForLayout;
   const availTop = marginTopMm;
   const availBottom = titleBlockTop - 8;
   const availH = availBottom - availTop;
-  const blockH = narisH + rowGap + tlorisH + 22;
+  // 26 mm nad vsakim pogledom je prostor za naslov in podnaslov (nad kotami)
+  const blockH = 26 + narisH + rowGap + tlorisH + 12;
   const innerTop =
     blockH < availH
-      ? availTop + (availH - blockH) / 2 + 12
+      ? availTop + (availH - blockH) / 2 + 26
       : marginTopMm + (isA3 ? 18 : 15);
 
   // Izhodišča posameznih pogledov (originX = levi rob modela, originY = spodnji rob modela na papirju)
@@ -1571,7 +1572,8 @@ function buildTechnicalSheet(
     },
   ];
 
-  const padBox = 12;
+  // Prostor nad pogledom (26 mm) je za naslov in podnaslov
+  const padBox = 26;
   const views: View2DData[] = [
     {
       id: "naris",
