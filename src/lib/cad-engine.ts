@@ -1000,11 +1000,11 @@ function computeScaleDenominator(
   const titleBlockH = sheetW > 350 ? 40 : 35;
 
   // V zgornji vrstici so: NARIS (L) + STRANSKI RIS (W) + PREREZ A-A (prerezModelW)
-  const horizontalPaddingMm = sheetW > 350 ? 96 : 74;
+  const horizontalPaddingMm = sheetW > 350 ? 103 : 81;
   const availModelWidthPaper = Math.max(60, innerW - horizontalPaddingMm);
 
   // V levem stolpcu sta: NARIS (H) + TLORIS (W)
-  const leftVerticalPaddingMm = sheetW > 350 ? 66 : 54;
+  const leftVerticalPaddingMm = sheetW > 350 ? 80 : 68;
   const availLeftHeightPaper = Math.max(50, innerH - leftVerticalPaddingMm);
 
   // V desnem stolpcu nad glavo risbe je PREREZ A-A (H)
@@ -1133,11 +1133,17 @@ function buildTechnicalSheet(
   const prerezH = prerezModelH * scale;
 
   // Razporeditev 4 pogledov znotraj okvirja
-  const innerLeft = marginLeftMm + (isA3 ? 16 : 13);
-  const innerTop = marginTopMm + (isA3 ? 18 : 15);
   const colGap1 = isA3 ? 28 : 21;
-  const colGap2 = isA3 ? 26 : 19;
-  const rowGap = isA3 ? 26 : 20;
+  const colGap2 = isA3 ? 33 : 26;
+  const rowGap = isA3 ? 38 : 34;
+  // Blok pogledov je centriran na listu (vodoravno in navpično); nad vsakim pogledom je prostor za naslov
+  const titleRoomMm = 26;
+  const blockW = narisW + colGap1 + stranskiW + colGap2 + prerezW;
+  const blockH = titleRoomMm + narisH + rowGap + tlorisH + 12;
+  const areaW = sheetWidthMm - marginLeftMm - marginRightMm;
+  const areaH = sheetHeightMm - marginTopMm - marginBottomMm;
+  const innerLeft = marginLeftMm + Math.max(13, (areaW - blockW) / 2);
+  const innerTop = marginTopMm + Math.max(titleRoomMm + 3, (areaH - blockH) / 2 + titleRoomMm);
 
   // Izhodišča posameznih pogledov (originX = levi rob modela, originY = spodnji rob modela na papirju)
   const narisOriginX = innerLeft;
@@ -1469,7 +1475,8 @@ function buildTechnicalSheet(
     },
   ];
 
-  const padBox = 12;
+  // Prostor nad pogledom (26 mm) je za naslov in podnaslov, ki sta nad kotami
+  const padBox = 26;
   const views: View2DData[] = [
     {
       id: "naris",

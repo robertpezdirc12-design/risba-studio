@@ -213,13 +213,13 @@ function renderSingleViewSvg(view: View2DData, opts: Required<SheetRenderOptions
 
   // Naslov pogleda nad risbo
   const labelX = view.originX;
-  const labelY = view.originY - (view.boxH - 24) - 10.5;
+  const labelY = view.boxY + 3;
   out.push(
     `<text x="${labelX.toFixed(2)}" y="${Math.max(14, labelY).toFixed(
       2
     )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="2.8" font-weight="700" fill="#0f172a">${escapeXml(
       view.title
-    )} <tspan font-weight="400" font-size="2.2" fill="#475569">(${escapeXml(
+    )} <tspan x="${labelX.toFixed(2)}" dy="5" font-weight="400" font-size="2.2" fill="#475569">(${escapeXml(
       view.subtitle
     )})</tspan></text>`
   );

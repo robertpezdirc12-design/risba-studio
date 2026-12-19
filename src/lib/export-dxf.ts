@@ -170,7 +170,7 @@ export function generateDxfString(calc: CadComputationResult): string {
   };
 
   for (const view of sheet.views) {
-    const labelY = Math.max(14, view.originY - (view.boxH - 24) - 10.5);
+    const labelY = Math.max(14, view.boxY + 3);
     entities.push(
       dxfText(
         "GLAVA",
