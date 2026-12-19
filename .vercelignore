@@ -1,0 +1,5 @@
+.env
+.env.*
+.shots
+node_modules
+.next
