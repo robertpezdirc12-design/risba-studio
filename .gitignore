@@ -1,0 +1,17 @@
+# odvisnosti in gradnje
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# okoljske spremenljivke (skrivnosti ne gredo v repozitorij)
+.env
+.env*.local
+
+# Vercel
+.vercel
+
+# razno
+.DS_Store
+npm-debug.log*
