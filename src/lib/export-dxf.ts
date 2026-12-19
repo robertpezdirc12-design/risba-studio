@@ -171,13 +171,14 @@ export function generateDxfString(calc: CadComputationResult): string {
 
   for (const view of sheet.views) {
     const labelY = Math.max(14, view.originY - (view.boxH - 24) - 10.5);
+    const isNarrowDxf = view.boxW < 50;
     entities.push(
       dxfText(
         "GLAVA",
         mx(view.originX),
         my(labelY),
-        2.8 * M,
-        `${view.title} (${view.subtitle})`
+        (isNarrowDxf ? 2.3 : 2.8) * M,
+        isNarrowDxf ? `${view.title}` : `${view.title} (${view.subtitle})`
       )
     );
 

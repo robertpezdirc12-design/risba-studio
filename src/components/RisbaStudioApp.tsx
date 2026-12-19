@@ -102,6 +102,11 @@ export default function RisbaStudioApp() {
   const [rawInputs, setRawInputs] = useState<
     Partial<Record<keyof DimensionsMm, string>>
   >({});
+  // Pomnilnik mer za vsako predlogo posebej: Terasa ne prevzame mer ograje,
+  // ob vrnitvi na Ograjo pa se njene mere (npr. 4500×1000) obnovijo.
+  const templateDimsMemory = React.useRef<
+    Partial<Record<TemplateId, DimensionsMm>>
+  >({});
 
   // Pogledi na namizju in telefonu
   const [desktopTab, setDesktopTab] = useState<"2d" | "3d" | "split" | "kosovnica">(
@@ -163,15 +168,23 @@ export default function RisbaStudioApp() {
   const handleTemplateSelect = (tplId: TemplateId) => {
     const preset = PREDLOGE[tplId];
     setRawInputs({});
-    setProject((prev) => ({
-      ...prev,
-      templateId: tplId,
-      name: preset.defaultProjectName,
-      material: preset.defaultMaterial,
-      // Mere se ohranijo ob menjavi predloge (npr. Ograja 4500×1000 → Terasa → Ograja ostane 4500×1000)
-      dimensions: { ...prev.dimensions },
-      updatedAt: new Date().toISOString(),
-    }));
+    setProject((prev) => {
+      if (prev.templateId === tplId) return prev;
+      // Shranimo trenutne mere za staro predlogo in obnovimo mere nove predloge
+      // (prvič privzete, ob vrnitvi prej vnesene — Terasa ne postane 4500×50)
+      templateDimsMemory.current[prev.templateId] = { ...prev.dimensions };
+      const remembered = templateDimsMemory.current[tplId];
+      return {
+        ...prev,
+        templateId: tplId,
+        name: preset.defaultProjectName,
+        material: preset.defaultMaterial,
+        dimensions: remembered
+          ? { ...remembered }
+          : { ...preset.defaultDimensions },
+        updatedAt: new Date().toISOString(),
+      };
+    });
   };
 
   const handleDimensionInputChange = (key: keyof DimensionsMm, rawVal: string) => {

@@ -187,21 +187,24 @@ function drawViewPdf(
   const red = rgb(0.86, 0.15, 0.15);
 
   const labelY = Math.max(14, view.originY - (view.boxH - 24) - 10.5);
+  const isNarrowPdf = view.boxW < 50;
   page.drawText(`${view.title}`, {
     x: view.originX * MM_TO_PT,
     y: (sheetH - labelY) * MM_TO_PT,
-    size: 2.7 * MM_TO_PT,
+    size: (isNarrowPdf ? 2.3 : 2.7) * MM_TO_PT,
     font: fontBold,
     color: ink,
   });
-  const titleW = fontBold.widthOfTextAtSize(`${view.title} `, 2.7 * MM_TO_PT);
-  page.drawText(`(${view.subtitle})`, {
-    x: view.originX * MM_TO_PT + titleW,
-    y: (sheetH - labelY) * MM_TO_PT,
-    size: 2.1 * MM_TO_PT,
-    font: fontReg,
-    color: slate,
-  });
+  if (!isNarrowPdf) {
+    const titleW = fontBold.widthOfTextAtSize(`${view.title} `, 2.7 * MM_TO_PT);
+    page.drawText(`(${view.subtitle})`, {
+      x: view.originX * MM_TO_PT + titleW,
+      y: (sheetH - labelY) * MM_TO_PT,
+      size: 2.1 * MM_TO_PT,
+      font: fontReg,
+      color: slate,
+    });
+  }
 
   for (const r of view.rects) {
     const rx = r.x * MM_TO_PT;

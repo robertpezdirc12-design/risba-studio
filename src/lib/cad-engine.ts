@@ -1225,12 +1225,21 @@ function buildTechnicalSheet(
   const prerezW = prerezModelW * scale;
   const prerezH = prerezModelH * scale;
 
-  // Razporeditev 4 pogledov znotraj okvirja
+  // Razporeditev 4 pogledov znotraj okvirja — pogledi centrirani navpično (brez prazne spodnje polovice)
   const innerLeft = marginLeftMm + (isA3 ? 16 : 13);
-  const innerTop = marginTopMm + (isA3 ? 18 : 15);
   const colGap1 = isA3 ? 28 : 21;
   const colGap2 = isA3 ? 26 : 19;
   const rowGap = isA3 ? 26 : 20;
+  const tbHForLayout = isA3 ? 36 : 33;
+  const titleBlockTop = sheetHeightMm - marginBottomMm - tbHForLayout;
+  const availTop = marginTopMm;
+  const availBottom = titleBlockTop - 8;
+  const availH = availBottom - availTop;
+  const blockH = narisH + rowGap + tlorisH + 22;
+  const innerTop =
+    blockH < availH
+      ? availTop + (availH - blockH) / 2 + 12
+      : marginTopMm + (isA3 ? 18 : 15);
 
   // Izhodišča posameznih pogledov (originX = levi rob modela, originY = spodnji rob modela na papirju)
   const narisOriginX = innerLeft;
@@ -1283,13 +1292,13 @@ function buildTechnicalSheet(
   });
 
   const narisDimensions: DimensionAnnotation2D[] = [
-    // Skupna dolžina L zgoraj (na vrhu modela, pri stopnicah nad ograjo)
+    // Skupna dolžina L zgoraj (na vrhu modela, pri stopnicah nad ograjo) — višje, da ne trči z naslovom pogleda
     {
       x1: narisOriginX,
       y1: narisOriginY - narisH,
       x2: narisOriginX + narisW,
       y2: narisOriginY - narisH,
-      offsetMm: -7.5,
+      offsetMm: -10.5,
       orientation: "horizontal",
       text: `${formatMmValue(L)}`,
     },
@@ -1445,7 +1454,7 @@ function buildTechnicalSheet(
       y1: stranskiOriginY - stranskiH,
       x2: stranskiOriginX + stranskiW,
       y2: stranskiOriginY - stranskiH,
-      offsetMm: -7.5,
+      offsetMm: -10.5,
       orientation: "horizontal",
       text: `${formatMmValue(W)}`,
     },
@@ -1547,7 +1556,7 @@ function buildTechnicalSheet(
       y1: prerezOriginY - prerezH,
       x2: prerezOriginX + prerezW,
       y2: prerezOriginY - prerezH,
-      offsetMm: -7.5,
+      offsetMm: -10.5,
       orientation: "horizontal",
       text: `${formatMmValue(prerezModelW)}`,
     },

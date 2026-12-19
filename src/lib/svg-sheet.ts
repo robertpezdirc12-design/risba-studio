@@ -211,18 +211,29 @@ function renderAngleSvg(ang: AngleAnnotation2D): string {
 function renderSingleViewSvg(view: View2DData, opts: Required<SheetRenderOptions>): string {
   const out: string[] = [];
 
-  // Naslov pogleda nad risbo
+  // Naslov pogleda nad risbo — ozki pogledi (stranski/prerez) brez podnaslova, da se ne prekrivajo
   const labelX = view.originX;
   const labelY = view.originY - (view.boxH - 24) - 10.5;
-  out.push(
-    `<text x="${labelX.toFixed(2)}" y="${Math.max(14, labelY).toFixed(
-      2
-    )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="3.3" font-weight="700" fill="#0f172a">${escapeXml(
-      view.title
-    )} <tspan font-weight="400" font-size="2.6" fill="#475569">(${escapeXml(
-      view.subtitle
-    )})</tspan></text>`
-  );
+  const isNarrow = view.boxW < 50;
+  if (isNarrow) {
+    out.push(
+      `<text x="${labelX.toFixed(2)}" y="${Math.max(14, labelY).toFixed(
+        2
+      )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="2.8" font-weight="700" fill="#0f172a">${escapeXml(
+        view.title
+      )}</text>`
+    );
+  } else {
+    out.push(
+      `<text x="${labelX.toFixed(2)}" y="${Math.max(14, labelY).toFixed(
+        2
+      )}" font-family="DejaVu Sans, Inter, Arial, sans-serif" font-size="3.3" font-weight="700" fill="#0f172a">${escapeXml(
+        view.title
+      )} <tspan font-weight="400" font-size="2.6" fill="#475569">(${escapeXml(
+        view.subtitle
+      )})</tspan></text>`
+    );
+  }
 
   // Pravokotniki geometrije
   for (const r of view.rects) {
