@@ -5,8 +5,7 @@ import {
   Compass,
   Save,
   FolderOpen,
-  UserCheck,
-  Mail,
+  HardDrive,
   FileDown,
   Box,
   FileSpreadsheet,
@@ -42,7 +41,6 @@ import {
   PREDLOGE_SEZNAM,
 } from "@/lib/presets";
 import {
-  AuthUser,
   DimensionsMm,
   ProjectData,
   ScaleMode,
@@ -52,7 +50,7 @@ import {
 import Drawing2DCanvas from "./Drawing2DCanvas";
 import Preview3DCanvas from "./Preview3DCanvas";
 import BomCutListPanel from "./BomCutListPanel";
-import AuthProjectsModal from "./AuthProjectsModal";
+import LocalProjectsModal from "./LocalProjectsModal";
 
 const LOCAL_STORAGE_PROJECTS_KEY = "risba_studio_projects_v1";
 const LOCAL_STORAGE_ACTIVE_KEY = "risba_studio_active_v1";
@@ -96,12 +94,7 @@ function getTemplateIcon(id: TemplateId) {
   }
 }
 
-export default function RisbaStudioApp({
-  initialUser,
-}: {
-  initialUser: AuthUser | null;
-}) {
-  const [user, setUser] = useState<AuthUser | null>(initialUser);
+export default function RisbaStudioApp() {
   const [project, setProject] = useState<ProjectData>(() =>
     createDefaultProject("ograja")
   );
@@ -120,14 +113,9 @@ export default function RisbaStudioApp({
     "mere" | "glava" | "kosovnica" | "izvoz"
   >("mere");
 
-  // Modal, shranjevanje in obvestila
+  // Modal, shranjevanje in obvestila (samo brskalnik, brez prijave/baze/sinhronizacije)
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalInitialTab, setModalInitialTab] = useState<"projekti" | "prijava">(
-    "projekti"
-  );
   const [saving, setSaving] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState<string | null>(null);
 
@@ -171,42 +159,6 @@ export default function RisbaStudioApp({
       // ignore
     }
   }, [project]);
-
-  const fetchCloudProjects = useCallback(async () => {
-    setSyncing(true);
-    try {
-      const res = await fetch("/api/projects", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.projects)) {
-          setSavedProjects(data.projects);
-          localStorage.setItem(
-            LOCAL_STORAGE_PROJECTS_KEY,
-            JSON.stringify(data.projects)
-          );
-          setLastSyncedAt(data.syncedAt || new Date().toISOString());
-        }
-      }
-    } catch {
-      // ignore offline
-    } finally {
-      setSyncing(false);
-    }
-  }, []);
-
-  // Če je uporabnik prijavljen, sinhroniziramo ob zagonu in ob vrnitvi v zavihek (sinhronizacija med napravami)
-  useEffect(() => {
-    if (!user) return;
-    fetchCloudProjects();
-
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        fetchCloudProjects();
-      }
-    };
-    window.addEventListener("visibilitychange", onVisibility);
-    return () => window.removeEventListener("visibilitychange", onVisibility);
-  }, [user, fetchCloudProjects]);
 
   const handleTemplateSelect = (tplId: TemplateId) => {
     const preset = PREDLOGE[tplId];
@@ -290,7 +242,7 @@ export default function RisbaStudioApp({
     });
   };
 
-  const handleSaveProject = async () => {
+  const handleSaveProject = () => {
     setSaving(true);
     const updatedProj: ProjectData = {
       ...project,
@@ -298,7 +250,7 @@ export default function RisbaStudioApp({
     };
     setProject(updatedProj);
 
-    // Lokalno posodobi seznam
+    // Samo brskalnik (localStorage) — brez baze, prijave in sinhronizacije
     const nextLocal = [
       updatedProj,
       ...savedProjects.filter((p) => p.id !== updatedProj.id),
@@ -309,85 +261,17 @@ export default function RisbaStudioApp({
     } catch {
       // ignore
     }
-
-    if (user) {
-      try {
-        const res = await fetch("/api/projects", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ project: updatedProj }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.projects)) {
-            setSavedProjects(data.projects);
-            localStorage.setItem(
-              LOCAL_STORAGE_PROJECTS_KEY,
-              JSON.stringify(data.projects)
-            );
-          }
-          setLastSyncedAt(data.syncedAt || new Date().toISOString());
-          showToast("Projekt shranjen in sinhroniziran v oblak.");
-        } else {
-          showToast("Shranjeno lokalno na napravi.");
-        }
-      } catch {
-        showToast("Shranjeno lokalno na napravi.");
-      }
-    } else {
-      showToast("Projekt shranjen na napravi. Za sinhronizacijo se prijavite z e-pošto.");
-    }
+    showToast("Projekt shranjen samo v tem brskalniku.");
     setSaving(false);
   };
 
-  const handleAuthSuccess = async (loggedInUser: AuthUser) => {
-    setUser(loggedInUser);
-    // Ob prijavi prenesemo morebitne lokalne projekte in trenutni osnutek v uporabnikov oblak!
-    const localToSync =
-      savedProjects.length > 0 ? savedProjects : [project];
-    try {
-      const res = await fetch("/api/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projects: localToSync }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.projects)) {
-          setSavedProjects(data.projects);
-          localStorage.setItem(
-            LOCAL_STORAGE_PROJECTS_KEY,
-            JSON.stringify(data.projects)
-          );
-        }
-        setLastSyncedAt(data.syncedAt || new Date().toISOString());
-      }
-    } catch {
-      await fetchCloudProjects();
-    }
-    showToast(`Prijavljeni kot ${loggedInUser.email}`);
-  };
-
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    setUser(null);
-    setLastSyncedAt(null);
-    setModalOpen(false);
-    showToast("Uspešno ste se odjavili.");
-  };
-
-  const handleDeleteProject = async (id: string) => {
+  const handleDeleteProject = (id: string) => {
     const filtered = savedProjects.filter((p) => p.id !== id);
     setSavedProjects(filtered);
     try {
       localStorage.setItem(LOCAL_STORAGE_PROJECTS_KEY, JSON.stringify(filtered));
     } catch {
       // ignore
-    }
-    if (user) {
-      await fetch(`/api/projects/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }).catch(() => undefined);
     }
     showToast("Projekt je bil izbrisan.");
   };
@@ -776,43 +660,17 @@ export default function RisbaStudioApp({
 
             <button
               type="button"
-              onClick={() => {
-                setModalInitialTab("projekti");
-                setModalOpen(true);
-              }}
+              onClick={() => setModalOpen(true)}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-100 hover:bg-slate-700 sm:px-3.5 sm:text-sm"
             >
               <FolderOpen className="h-4 w-4 shrink-0 text-blue-400" />
               <span>Projekti ({savedProjects.length})</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setModalInitialTab("prijava");
-                setModalOpen(true);
-              }}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold sm:px-3.5 sm:text-sm ${
-                user
-                  ? "border-emerald-600/60 bg-emerald-950/60 text-emerald-300 hover:bg-emerald-900/60"
-                  : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-              }`}
-            >
-              {user ? (
-                <>
-                  <UserCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                  <span className="hidden max-w-[130px] truncate md:inline">
-                    {user.email}
-                  </span>
-                  <span className="md:hidden">Oblak</span>
-                </>
-              ) : (
-                <>
-                  <Mail className="h-4 w-4 shrink-0 text-amber-400" />
-                  <span>Prijava</span>
-                </>
-              )}
-            </button>
+            <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 sm:px-3.5 sm:text-sm">
+              <HardDrive className="h-4 w-4 shrink-0 text-slate-400" />
+              <span>Samo brskalnik</span>
+            </span>
           </div>
         </div>
 
@@ -1127,24 +985,18 @@ export default function RisbaStudioApp({
           </div>
           <div className="text-slate-500">
             Tloris • Naris • Stranski ris • Prerez A–A • Kosovnica z rezalnim seznamom •
-            PDF / SVG / DXF / PNG
+            PDF / SVG / DXF / PNG • Projekti samo v tem brskalniku
           </div>
         </div>
       </footer>
 
-      {/* Modalno okno za prijavo z e-pošto in sinhronizacijo projektov */}
-      <AuthProjectsModal
+      {/* Modalno okno za projekte (samo ta brskalnik, brez prijave/baze/sinhronizacije) */}
+      <LocalProjectsModal
         open={modalOpen}
-        initialTab={modalInitialTab}
         onClose={() => setModalOpen(false)}
-        user={user}
         projects={savedProjects}
         currentProjectId={project.id}
-        lastSyncedAt={lastSyncedAt}
-        syncing={syncing}
-        onAuthSuccess={handleAuthSuccess}
-        onLogout={handleLogout}
-        onSelectProject={(proj) => {
+        onSelectProject={(proj: ProjectData) => {
           setRawInputs({});
           setProject(proj);
           showToast(`Naložen projekt: ${proj.name}`);
@@ -1156,7 +1008,6 @@ export default function RisbaStudioApp({
           showToast("Ustvarjen nov projekt.");
         }}
         onDeleteProject={handleDeleteProject}
-        onSyncNow={fetchCloudProjects}
       />
     </div>
   );
