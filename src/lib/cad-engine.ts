@@ -1090,23 +1090,23 @@ function computeScaleDenominator(
   const innerH = sheetH - 16; // 8 zgoraj + 8 spodaj
   const titleBlockH = sheetW > 350 ? 40 : 35;
 
-  // V zgornji vrstici so: NARIS (L) + STRANSKI RIS (W) + PREREZ A-A (prerezModelW)
-  const horizontalPaddingMm = sheetW > 350 ? 106 : 82;
+  // Razporeditev B: levi stolpec NARIS (L) + TLORIS (L), desni stolpec STRANSKI (W) + PREREZ (prerezW) drug pod drugim
+  const horizontalPaddingMm = sheetW > 350 ? 82 : 58;
   const availModelWidthPaper = Math.max(60, innerW - horizontalPaddingMm);
 
   // V levem stolpcu sta: NARIS (H) + TLORIS (W)
   const leftVerticalPaddingMm = sheetW > 350 ? 76 : 64;
   const availLeftHeightPaper = Math.max(50, innerH - leftVerticalPaddingMm);
 
-  // V desnem stolpcu nad glavo risbe je PREREZ A-A (H)
+  // V desnem stolpcu sta drug pod drugim: STRANSKI (H) + PREREZ (H)
   const availRightHeightPaper = Math.max(
     42,
     innerH - titleBlockH - (sheetW > 350 ? 34 : 28)
   );
 
-  const reqHoriz = (L + W + prerezModelW) / availModelWidthPaper;
+  const reqHoriz = (L + Math.max(W, prerezModelW)) / availModelWidthPaper;
   const reqVertLeft = (H + W) / availLeftHeightPaper;
-  const reqVertRight = H / availRightHeightPaper;
+  const reqVertRight = (2 * H) / availRightHeightPaper;
 
   const rawMinScale = Math.max(reqHoriz, reqVertLeft, reqVertRight);
   const standardScales = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200];
@@ -1225,17 +1225,18 @@ function buildTechnicalSheet(
   const prerezW = prerezModelW * scale;
   const prerezH = prerezModelH * scale;
 
-  // Razporeditev 4 pogledov znotraj okvirja — pogledi centrirani navpično (brez prazne spodnje polovice)
+  // Razporeditev B: levi stolpec NARIS + TLORIS, desni stolpec STRANSKI + PREREZ drug pod drugim — centrirano navpično
   const innerLeft = marginLeftMm + (isA3 ? 16 : 13);
   const colGap1 = isA3 ? 32 : 24;
-  const colGap2 = isA3 ? 30 : 24;
   const rowGap = isA3 ? 36 : 30;
   const tbHForLayout = isA3 ? 36 : 33;
   const titleBlockTop = sheetHeightMm - marginBottomMm - tbHForLayout;
   const availTop = marginTopMm;
   const availBottom = titleBlockTop - 8;
   const availH = availBottom - availTop;
-  const blockH = narisH + rowGap + tlorisH + 22;
+  const leftBlockH = narisH + rowGap + tlorisH + 22;
+  const rightBlockH = stranskiH + rowGap + prerezH + 22;
+  const blockH = Math.max(leftBlockH, rightBlockH);
   const innerTop =
     blockH < availH
       ? availTop + (availH - blockH) / 2 + 12
@@ -1251,8 +1252,9 @@ function buildTechnicalSheet(
   const stranskiOriginX = narisOriginX + narisW + colGap1;
   const stranskiOriginY = narisOriginY;
 
-  const prerezOriginX = stranskiOriginX + stranskiW + colGap2;
-  const prerezOriginY = narisOriginY;
+  // Prerez pod stranskim risom (isti X, spodaj) — naslovi se ne prekrivajo vodoravno
+  const prerezOriginX = stranskiOriginX;
+  const prerezOriginY = stranskiOriginY + rowGap + prerezH;
 
   // 1) NARIS (X, Y)
   const narisRects: Rect2D[] = [];
